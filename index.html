@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>British IPTV viewing calendar | StreamovaPlus</title>
+<meta name="description" content="Choose your viewing months and compare editable prices for one, three, six and twelve months. A free offline calendar for UK households.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7ef;color:#102941;font:17px/1.55 system-ui}main{margin:2rem auto;max-width:760px;padding:0 5%}h1{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.04em;line-height:1.08;margin:.4em 0}h2{font-size:1.1rem}b,a{color:#00665d}section{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}button,input{font:inherit;color:inherit;background:white;border:1px solid #729790;padding:.65rem;border-radius:7px;width:100%;min-width:0}button{cursor:pointer}button[aria-pressed=true]{background:#00675c;color:white;font-weight:700}button:focus-visible,input:focus-visible{outline:3px solid #df7827}aside{background:#102941;color:#f8f7ef;padding:1.25rem;margin:1.5rem 0;border-radius:10px}strong{color:#d7fb84;font-size:2rem}ol{margin-bottom:0}label,footer{font-size:.9rem}button[type=reset]{width:auto;margin-top:1rem;background:none}@media(max-width:530px){#rates{grid-template-columns:1fr 1fr}}
+</style></head><body><main>
+<b>British IPTV · UK household planner</b><h1>Which months will you watch?</h1>
+<p>Pick the months you need this year. The planner finds the lowest total for consecutive blocks, even when paying for a gap costs less.</p>
+<form><h2>Viewing months</h2><section id="months"></section><h2>Price per block in pounds</h2><section id="rates"></section>
+<aside aria-live="polite"><strong id="sum"></strong><ol id="periods"></ol></aside><button type="reset">Restore example</button></form>
+<p>Each block starts on the first day of its month. A block can run into next year. Prices stay fixed in this model. Separate app fees, part months and any value beyond December are excluded.</p>
+<footer>Example prices for one stream from <a href="https://streamovaplus.co.uk/">StreamovaPlus</a>, 23 December 2026. Change them to compare another quote. Calculations run locally in your browser.</footer></main>
+<script>
+const solve=(wanted,costs)=>{const memo=Array(13);function visit(month){while(month<12&&!wanted[month])month++;if(month>=12)return {pence:0,periods:[]};if(memo[month])return memo[month];let best;for(const [i,len] of [1,3,6,12].entries()){const rest=visit(month+len);const total=costs[i]+rest.pence;if(!best||total<best.pence)best={pence:total,periods:[[month,len,costs[i]],...rest.periods]}}return memo[month]=best}return visit(0)}
+const names='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+const form=document.querySelector('form'), get=id=>document.getElementById(id)
+const money=n=>'£'+(n/100).toFixed(2)
+const wanted=[]
+const buttons=names.map((name,i)=>{
+ const b=document.createElement('button');b.type='button';b.textContent=name
+ b.onclick=()=>{wanted[i]=!wanted[i];draw()};get('months').append(b);return b
+})
+const rates=[1,3,6,12].map((n,i)=>{
+ const l=document.createElement('label'),x=document.createElement('input')
+ l.textContent=n+(n===1?' month':' months');x.type='number';x.required=true
+ x.min='0';x.max='1000000';x.step='0.01';x.defaultValue=['12.99','24.99','34.99','49.99'][i]
+ l.append(x);get('rates').append(l);return x
+})
+function draw(){
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(wanted[i])))
+ get('periods').replaceChildren()
+ if(rates.some(x=>!x.validity.valid)){get('sum').textContent='Check the four prices';return}
+ const plan=solve(wanted,rates.map(x=>Math.round(x.valueAsNumber*100)))
+ get('sum').textContent=money(plan.pence)+' total'
+ for(const [start,n,cost] of plan.periods){
+  const li=document.createElement('li')
+  li.textContent=names[start]+' start · '+n+(n===1?' month':' months')+' · '+money(cost)
+  get('periods').append(li)
+ }
+}
+function reset(){names.forEach((_,i)=>wanted[i]=i<3||i>8);draw()}
+form.oninput=draw;form.onsubmit=e=>e.preventDefault();form.onreset=()=>setTimeout(reset,0);reset()
+</script></body></html>
