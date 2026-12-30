@@ -10,7 +10,7 @@
 <form><h2>Viewing months</h2><section id="months"></section><h2>Price per block in pounds</h2><section id="rates"></section>
 <aside aria-live="polite"><strong id="sum"></strong><ol id="periods"></ol></aside><button type="reset">Restore example</button></form>
 <p>Each block starts on the first day of its month. A block can run into next year. Prices stay fixed in this model. Separate app fees, part months and any value beyond December are excluded.</p>
-<footer>Example prices for one stream from <a href="https://streamovaplus.co.uk/">StreamovaPlus</a>, 23 December 2026. Change them to compare another quote. Calculations run locally in your browser.</footer></main>
+<footer>Example prices for one stream from <a href="https://streamovaplus.co.uk/">StreamovaPlus</a>, 23 December 2026. To compare another quote, check the same screen limit on the <a href="https://streamova.co.uk/">IPTV UK Subscription</a> page and enter the total for each block, including any required fees. Calculations run locally in your browser.</footer></main>
 <script>
 const solve=(wanted,costs)=>{const memo=Array(13);function visit(month){while(month<12&&!wanted[month])month++;if(month>=12)return {pence:0,periods:[]};if(memo[month])return memo[month];let best;for(const [i,len] of [1,3,6,12].entries()){const rest=visit(month+len);const total=costs[i]+rest.pence;if(!best||total<best.pence)best={pence:total,periods:[[month,len,costs[i]],...rest.periods]}}return memo[month]=best}return visit(0)}
 const names='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
